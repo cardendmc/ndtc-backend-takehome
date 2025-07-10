@@ -8,6 +8,7 @@
         "frontend"
     ],
     "scripts": {
+        "test": "concurrently --kill-others \"npm run dev:backend\" \"wait-on tcp:3001 && mocha\"",
         "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
         "dev:backend": "cd backend && npm run dev",
         "dev:frontend": "cd frontend && npm run dev",
@@ -17,10 +18,13 @@
         "start": "cd backend && npm start"
     },
     "devDependencies": {
-        "concurrently": "^8.2.2"
+        "chai": "^5.2.1",
+        "concurrently": "^8.2.2",
+        "mocha": "^11.7.1"
     },
     "dependencies": {
         "autoprefixer": "^10.4.21",
-        "tailwindcss": "^4.1.11"
+        "tailwindcss": "^4.1.11",
+        "wait-on": "^8.0.3"
     }
 }

@@ -77,5 +77,48 @@ Currently, our application has limited functionality but would benefit from addi
 
 ## Production Deployment Plan
 
-(Tell us how you would deploy this to production here!)
+The way I prefer to handle production deployments is usually through github actions.
+Through those, I can set the deployment (to vercel, AWS, or gcloud) to be dependent on
+a successful test run, adding a level of regression-testing to any change that is merged.
+
+## About my process
+
+First, I chose to focus on implementing integration tests for at least the two main
+resources, Candidates and Events, which can be run with `npm run test`. I figured this 
+was a good place to start because I could then use those integ tests to verify all of 
+the other changes I made, and they also were helpful in identifying places where error 
+handling was necessary.
+
+Once I had tests covering the existing operations on those resources, I added tests to
+cover the missing CRUD operations such as deletions and updates, and then added those
+operations to the resources. Having the tests in place first allowed me to immediately
+verify that the operations worked as expected without needing to rely on front-end
+validation during development.
+
+Since I was already implementing deletion for these resources, I then chose the Deletion
+Recovery for my additional feature. I chose to do this by treating the Candidate and Event
+tables as persistent records, and rather than removing them from the tables, adding a
+deletedAt flag and updating all GET calls to ignore entries with that flag set. This would
+allow us to easily access a record of deleted entries, as well as allowing for undoing
+unintended deletions. (This approach did have some drawbacks, which I address in the 
+Time Constrainst section.)
+
+For the API to handle undoing deletions, I created a /deletions resource under both resources.
+Calling GET on those resources returns all Candidates/Events that have been deleted, and
+calling DELETE on /[id]/deletions undoes the deletion. The frontend could use these new
+endpoints to display a page of deleted values, and then provide a button for each field
+in the UI to "restore" the data.
+
+From there, I moved on to implementing the total money raised feature. To avoid race-conditions
+when multiple attendences are created in quick succession, as well as to avoid long
+delays during Read requests, I decided to re-calculate the moneyRaised column from scratch
+each time an attendance is created or deleted, rather than doing the calculation at read-time.
+
+## Time Constraints
+
+Due to time constraints, there were a few changes that I was not able to get to:
+- I unfortunately did not have time to implement pagination. If I had had the time, I would have done this by taking advantage of the fact that the getAll() methods are already always sorted, using LIMIT and OFFSET to paginate the data.
+- One drawback of the solution I used for undoing deletions is that marking the deletedAt flag for a row would not be prevented due to foreign keys existing in the same way that deleting the rows entirely would, unless we manually add those restrictions. If I had more time, I would have added such restrictions in order ensure that the DELETE calls behave more like full deletions, with the same restrictions based on foreign keys.
+- I only focused on the Events and Candidates resources for the purposes of integration tests and adding full CRUD operations. Given more time, I would have wanted to do the same for the other resources, especially Attendances, since that table is so heavily tied to the Events table.
+
 

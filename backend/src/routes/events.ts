@@ -14,8 +14,15 @@ const eventValidation = [
   body('endTime').matches(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/).withMessage('Valid end time is required'),
 ];
 
+// Deletion manipulation
+router.get('/deletions', eventController.getAllDeletions);
+router.post('/:id/deletions', eventController.delete);
+router.delete('/:id/deletions', eventController.revertDeletion);
+
 router.get('/', eventController.getAll);
+router.get('/:id', eventController.getById);
 router.post('/', eventValidation, validateRequest, eventController.create);
 router.put('/:id', eventValidation, validateRequest, eventController.update);
+router.delete('/:id', eventController.delete);
 
 export default router;
